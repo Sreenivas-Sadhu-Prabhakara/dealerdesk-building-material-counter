@@ -111,3 +111,29 @@ func sortRates(rates []TaxRate) {
 		return rates[i].EffectiveFrom.Before(rates[j].EffectiveFrom)
 	})
 }
+
+// SameRates reports whether two rate tables are identical as sets, after
+// canonicalisation and ignoring order. It is how the tool tells an untouched
+// shipped default table apart from one the dealer has edited, so switching
+// market can replace the one but never the other. A false result is the safe
+// side: it keeps the dealer's rows rather than overwriting them.
+func SameRates(a, b []TaxRate) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	// TaxRate is comparable (every field is), so a multiset count compares the
+	// two tables regardless of order.
+	count := make(map[TaxRate]int, len(a))
+	for _, r := range a {
+		count[r.canonical()]++
+	}
+	for _, r := range b {
+		count[r.canonical()]--
+	}
+	for _, n := range count {
+		if n != 0 {
+			return false
+		}
+	}
+	return true
+}

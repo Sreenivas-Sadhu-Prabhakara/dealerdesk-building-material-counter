@@ -101,3 +101,59 @@ func TestVerifyEndpoint(t *testing.T) {
 		t.Errorf("verify should report ok, got %v", out)
 	}
 }
+
+// Switching a fresh register's market to the Philippines must leave the India
+// GST defaults behind, not apply them as VAT. The India rows are keyed by HS
+// codes (cement 2523, steel 7214) that are equally valid in the Philippines and
+// ship verified; left in place under VAT they would charge 18% VAT, not 12%,
+// on a PH bill with no draft warning.
+func TestMarketSwitchReseedsRates(t *testing.T) {
+	s := newTestServer(t)
+	do(t, s, "PUT", "/api/settings", settingsReq{Name: "Manila Hardware", Jurisdiction: "PH", TIN: "123"})
+
+	_, st := do(t, s, "GET", "/api/state", nil)
+	rates, _ := st["taxRates"].([]any)
+	if len(rates) == 0 {
+		t.Fatal("after switching to PH the rate table is empty")
+	}
+	for _, r := range rates {
+		m := r.(map[string]any)
+		hsn, _ := m["hsn"].(string)
+		verified, _ := m["verified"].(bool)
+		if hsn == "2523" || hsn == "7214" || hsn == "7308" {
+			t.Errorf("India GST row for HSN %q survived the switch to PH (would be billed as VAT)", hsn)
+		}
+		if verified {
+			t.Errorf("a PH default rate shipped verified (%v) — an unverified VAT rate should force DRAFT", m["label"])
+		}
+	}
+
+	// Billing cement under its HS code 2523 must now fail loudly (no PH rate for
+	// it), never silently price a verified 18% VAT.
+	rec, out := do(t, s, "POST", "/api/price", invoiceReq{
+		CustomerName: "Cust", Date: "2026-12-29",
+		Lines: []lineReq{{Name: "Cement", HSN: "2523", Mode: "unit", Unit: "bag", Qty: "1", Rate: "300"}},
+	})
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("pricing cement under HSN 2523 on a PH register should error, got %d %v", rec.Code, out)
+	}
+}
+
+// A dealer who has edited the rate table keeps their rows when the market changes.
+func TestMarketSwitchKeepsEditedRates(t *testing.T) {
+	s := newTestServer(t)
+	do(t, s, "PUT", "/api/taxrate", taxRateReq{HSN: "9999", Percent: "12", Label: "My custom", EffectiveFrom: "2026-01-01", Verified: true})
+	do(t, s, "PUT", "/api/settings", settingsReq{Name: "Shop", Jurisdiction: "PH", TIN: "9"})
+
+	_, st := do(t, s, "GET", "/api/state", nil)
+	rates, _ := st["taxRates"].([]any)
+	found := false
+	for _, r := range rates {
+		if r.(map[string]any)["hsn"] == "9999" {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("switching market wiped a rate the dealer had added")
+	}
+}

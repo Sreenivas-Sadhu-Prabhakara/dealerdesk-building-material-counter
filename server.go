@@ -605,9 +605,15 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		if strings.TrimSpace(in.SerialPrefix) != "" {
 			reg.Business.SerialPrefix = in.SerialPrefix
 		}
-		// Switching market seeds that market's default rate table only if the
-		// dealer has not built their own yet — never overwriting their rows.
-		if was != j && len(reg.TaxRates) == 0 {
+		// Switching market reseeds that market's default rate table, but only
+		// when the dealer has not built their own yet: an empty table, or one
+		// still identical to the old market's shipped defaults. This matters for
+		// money: the India defaults are GST rows keyed by HS codes (cement 2523,
+		// steel 7214) that are equally valid in the Philippines, marked verified;
+		// left in place under the VAT system they would charge 18% VAT, not 12%,
+		// on a PH bill with no draft warning. A dealer who has edited the table
+		// keeps their rows untouched.
+		if was != j && (len(reg.TaxRates) == 0 || counter.SameRates(reg.TaxRates, counter.DefaultTaxRates(was))) {
 			reg.TaxRates = counter.DefaultTaxRates(j)
 		}
 		reg.Normalise()
