@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>DealerDesk — Building-Material Counter Billing · Open MSME</title>
+<meta name="description" content="A free, single-binary counter-billing tool for a building-material shop: TMT steel billed by weight at the day's rate, cement by the bag, rods cut to length, on a GST tax invoice (India) or BIR sales invoice (Philippines), with an append-only per-customer credit ledger.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DealerDesk <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Building materials · counter billing · India &amp; the Philippines</p>
+    <h1>Counter billing for a building-material shop</h1>
+    <p class="lede">Generic retail billing does not fit a cement-and-steel counter. TMT steel sells by weight at a rate that changes with the day; rods are cut to length; cement goes by the bag; and most of it moves on credit. DealerDesk bills each the way it is actually sold, on one GST or BIR invoice, and keeps a running credit account per customer — on your own machine, with nothing sent anywhere.</p>
+    <div class="who">
+      <span class="pill">Cement, steel (TMT) and hardware dealers</span>
+      <span class="pill reg">GST tax invoice · BIR sales invoice · IS 1786 weights</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>Steel by weight.</strong> A TMT bar is sold by the kilogram. You tell the tool the pieces and the cut length and it works the weight out from the bar's mass per metre, then charges it at the rate per kilogram you set for the day. The weight from a nominal mass is <em>theoretical</em> — a rolled bar varies within tolerance — so if you weigh the lot on a weighbridge you enter the kilograms instead and the bill says which it used.</p>
+    <p><strong>Cement by the bag, hardware by the piece.</strong> A count at a price per unit.</p>
+    <p><strong>Rods cut to length.</strong> One piece of any length is the same weight calculation — enter the length of the cut.</p>
+    <p><strong>A proper tax invoice.</strong> GST in India — CGST and SGST within the state, IGST across it — or a VAT sales invoice for the Philippine BIR. The rate for each line is chosen by its HSN code <em>and by the date of the bill</em>, so a bill dated before a rate change carries the rate that was in force then.</p>
+    <p><strong>A credit account per customer.</strong> Sell on credit and the bill lands on the customer's running account. The outstanding is worked out by replaying every entry, never stored, so it cannot drift. Entries are append-only: a mistake is corrected by a new entry that voids the old one, and both stay on the record, sealed in a hash chain you can re-check at any time.</p>
+    <p><strong>Reminders you send yourself.</strong> The tool prepares a reminder message and a WhatsApp or SMS link; you tap it on your own phone to send it. It never sends anything itself, and a reminder is shown as sent only once you say so.</p>
+
+    <h2>Who it's for</h2>
+    <p>Cement, steel and hardware dealers and building-material shops in <strong>India</strong> and the <strong>Philippines</strong> — the counter where the person making the bill is also the person minding the credit book.</p>
+
+    <h2>A worked example</h2>
+    <p class="note">The numbers below are <strong>made up</strong> to show the shape of a bill. They are not a real price list — steel and cement rates are yours to set, and change constantly.</p>
+    <p>An India shop, intra-state sale, dated 29 December 2026. Rates: TMT ₹65.00/kg, 16 mm rod ₹72.50/kg, OPC cement ₹390.00/bag. GST 18% on all three.</p>
+    <pre tabindex="0">Line 1  TMT 12 mm   10 pcs × 12 m   nominal 0.888 kg/m
+          = 106.560 kg × ₹65.00/kg                       taxable ₹6,926.40
+Line 2  OPC cement  50 bags × ₹390.00/bag                taxable ₹19,500.00
+Line 3  TMT 16 mm   1 cut × 2.5 m   nominal 1.580 kg/m
+          = 3.950 kg × ₹72.50/kg                         taxable ₹286.38
+
+Taxable value                                            ₹26,712.78
+CGST 9%                                                   ₹2,404.14
+SGST 9%                                                   ₹2,404.16
+Round-off                                                −₹0.08
+Total payable                                            ₹31,521.00</pre>
+    <p>Every figure is integer paise arithmetic: the weight in grams, the rate in paise per kilogram, the tax in basis points, and the total rounded to the nearest rupee under section 170 of the CGST Act with the round-off shown. No binary float ever touches a billed amount. The two halves of the GST add back to the tax exactly; the odd paisa in line 3's tax goes to SGST.</p>
+
+    <h2>The rules it implements</h2>
+    <p>Each is a user-editable figure, annotated with its basis and the date it took effect, and a rate you have not confirmed is marked <em>unverified</em> in the tool — a bill that uses one is a <strong>draft that cannot be issued</strong> until you confirm it.</p>
+    <ul>
+      <li><strong>GST rates since 22 September 2025.</strong> The rate reform collapsed the slabs: most goods are now nil, 5% or 18%, with 40% on a few. <strong>Cement (HSN 2523) and TMT steel (HSN 7214) are 18%</strong> — cement was 28% before. The old 12% and 28% slabs are gone for most goods and are not offered as defaults, though you can add a listed-HSN rate (bricks and roofing tiles are reported at 12%, a figure we could not confirm against the official text — add and verify it yourself).</li>
+      <li><strong>GST tax-invoice contents and consecutive serial numbers</strong> — Rule 46 of the CGST Rules, 2017. Serials here are consecutive and never reused.</li>
+      <li><strong>E-invoice (IRN).</strong> Compulsory above ₹5 crore turnover; a document cannot be reported more than 30 days old at ₹10 crore and above. This tool does <em>not</em> generate an IRN — it prepares the invoice you then report on the portal.</li>
+      <li><strong>Steel bar nominal mass</strong> — IS 1786, nominal mass per metre (8 mm 0.395 to 40 mm 9.864 kg/m).</li>
+      <li><strong>Philippines</strong> — a BIR sales invoice with VAT; the invoice particulars and the VAT treatment are the dealer's to confirm against current BIR rules (the Ease of Paying Taxes Act, RA 11976, and its regulations).</li>
+    </ul>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0"># build it once, then run the binary anywhere
+go build -o dealerdesk-building-material-counter .
+./dealerdesk-building-material-counter
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./dealerdesk-building-material-counter -addr 127.0.0.1:8137 -data ~/shop.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>. Start in <strong>Shop &amp; data</strong> to set your market and GSTIN, add your items under <strong>Catalogue</strong> (the standard TMT sizes are one button away), and set today's steel rate per kilogram.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your catalogue, your invoices and your customers' credit balances. It is written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. The credit ledger is a SHA-256 hash chain: if the saved file is altered, the tool refuses to open it and names the entry that broke. Back it up by copying that one file.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no update check, and no connection to any tax portal. The WhatsApp and SMS reminder links open on your own phone when you tap them.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Steel by weight</h3><p>Pieces and cut length become kilograms from the bar's mass per metre, at the day's rate — or your weighbridge figure, marked as weighed.</p></div>
+      <div class="feat"><h3>Date-aware tax</h3><p>Each line's GST or VAT is chosen by its HSN and the date of the bill, so an old bill keeps the old rate.</p></div>
+      <div class="feat"><h3>Draft until confirmed</h3><p>A bill that uses a rate you have not verified is a draft and cannot be issued — a guessed rate never reaches a tax invoice.</p></div>
+      <div class="feat"><h3>Append-only credit ledger</h3><p>Balances derived by replay, corrections by a visible void, the whole log sealed in a re-checkable hash chain.</p></div>
+      <div class="feat"><h3>One spelling, one account</h3><p>"A. Rao" and "a rao" are one customer; genuinely similar names are flagged beside the balance so nothing is split unseen.</p></div>
+      <div class="feat"><h3>Reminders you send</h3><p>A prepared message and a wa.me / sms: link you tap on your own phone — never an auto-send, never shown as sent until you say so.</p></div>
+    </div>
+
+    <div class="note">
+      <p><strong>The invoice layout this tool prints is its own working layout, not the prescribed GST or BIR form.</strong> Check it against the current prescribed invoice before you rely on it for filing. This is a billing aid, not a filing service; it submits nothing and is connected to no government system.</p>
+      <p>Every rate, threshold and layout here is a starting point. Rates and rules change; confirm each against the current notification before you bill or file on it. It knows only what you typed in: a rate you did not confirm is a draft, and a figure typed wrongly stays wrong.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

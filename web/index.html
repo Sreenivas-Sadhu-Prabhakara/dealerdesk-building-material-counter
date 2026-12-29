@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>DealerDesk — Building-Material Counter Billing · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DealerDesk <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Building materials · counter billing · India &amp; the Philippines</p>
+    <h1>Counter billing for a building-material shop</h1>
+    <p class="lede">TMT steel billed by weight at today's rate, cement by the bag, rods cut to length — on one GST or BIR invoice, with a running credit account per customer. Runs on your own machine; nothing is sent anywhere.</p>
+    <div class="who">
+      <span class="pill">Cement, steel and hardware dealers</span>
+      <span class="pill reg">GST tax invoice · BIR sales invoice · IS 1786 weights</span>
+      <span class="pill">Your books stay on this machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="sale" aria-pressed="true">New sale</button>
+    <button type="button" data-tab="invoices" aria-pressed="false">Invoices</button>
+    <button type="button" data-tab="credit" aria-pressed="false">Customers &amp; credit</button>
+    <button type="button" data-tab="catalogue" aria-pressed="false">Catalogue</button>
+    <button type="button" data-tab="rates" aria-pressed="false">Tax rates</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Shop &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── new sale ───────── -->
+  <section class="card panel" id="panel-sale">
+    <h2>Make a bill</h2>
+    <p class="hint">The invoice this tool prints is <strong>its own working layout</strong>, not the prescribed GST or BIR form — check it against the current prescribed invoice before you rely on it for filing. A bill is never saved as paid or sent; a credit sale lands on the customer's account.</p>
+
+    <h3 class="sub">Customer</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-cust">Name</label>
+        <div class="inp"><input type="text" id="s-cust" autocomplete="off" placeholder="Mehta Builders"></div>
+      </div>
+      <div class="field">
+        <label for="s-phone">Phone <span class="hint">for a payment reminder you tap to send</span></label>
+        <div class="inp"><input type="tel" id="s-phone" autocomplete="off" placeholder="9876543210"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="s-custtax" id="s-custtax-label">Customer GSTIN <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-custtax" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="s-date">Date of supply</label>
+        <div class="inp"><input type="date" id="s-date"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field" id="s-place-field">
+        <label for="s-place">Place of supply <span class="hint">state / city</span></label>
+        <div class="inp"><input type="text" id="s-place" autocomplete="off"></div>
+      </div>
+      <div class="field" id="s-interstate-field">
+        <label for="s-interstate" class="chk"><input type="checkbox" id="s-interstate"> Inter-state sale (IGST, not CGST+SGST)</label>
+      </div>
+    </div>
+
+    <h3 class="sub">Lines</h3>
+    <div id="s-lines"></div>
+    <p class="empty" id="s-lines-empty">No lines yet. Add one below — pick a catalogue item, or type a one-off.</p>
+
+    <div class="lineform">
+      <div class="row2">
+        <div class="field">
+          <label for="l-item">Item</label>
+          <select id="l-item"></select>
+        </div>
+        <div class="field">
+          <label for="l-mode">Billed by</label>
+          <select id="l-mode">
+            <option value="weight">Weight (steel, by kg)</option>
+            <option value="unit">Unit (cement bag, piece)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="lf-name-field">
+        <label for="l-name">Description</label>
+        <div class="inp"><input type="text" id="l-name" autocomplete="off" placeholder="e.g. TMT bar 12 mm"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-hsn" id="l-hsn-label">HSN code <span class="hint">picks the tax rate</span></label>
+          <div class="inp"><input type="text" id="l-hsn" autocomplete="off" placeholder="7214"></div>
+        </div>
+        <div class="field">
+          <label for="l-rate" id="l-rate-label">Rate per kg</label>
+          <div class="inp"><input type="text" id="l-rate" inputmode="decimal" autocomplete="off" placeholder="65.00"></div>
+        </div>
+      </div>
+      <!-- weight fields -->
+      <div id="lf-weight">
+        <div class="field">
+          <label for="l-weighed" class="chk"><input type="checkbox" id="l-weighed"> I weighed it (enter the weighbridge kilograms)</label>
+        </div>
+        <div class="row3" id="lf-theoretical">
+          <div class="field">
+            <label for="l-pieces">Pieces</label>
+            <div class="inp"><input type="text" id="l-pieces" inputmode="numeric" autocomplete="off" placeholder="10"></div>
+          </div>
+          <div class="field">
+            <label for="l-length">Length each (m)</label>
+            <div class="inp"><input type="text" id="l-length" inputmode="decimal" autocomplete="off" placeholder="12"></div>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <p class="meta" id="l-weight-preview">weight from the nominal mass</p>
+          </div>
+        </div>
+        <div class="field" id="lf-weighed" hidden>
+          <label for="l-weight">Weighed quantity (kg)</label>
+          <div class="inp"><input type="text" id="l-weight" inputmode="decimal" autocomplete="off" placeholder="105.6"></div>
+        </div>
+      </div>
+      <!-- unit fields -->
+      <div id="lf-unit" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="l-qty">Count</label>
+            <div class="inp"><input type="text" id="l-qty" inputmode="numeric" autocomplete="off" placeholder="50"></div>
+          </div>
+          <div class="field">
+            <label for="l-unit">Unit</label>
+            <div class="inp"><input type="text" id="l-unit" autocomplete="off" placeholder="bag"></div>
+          </div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="l-add">Add this line</button>
+      </div>
+    </div>
+
+    <div id="s-draft"></div>
+    <div id="s-totals"></div>
+
+    <div class="field">
+      <label for="s-credit" class="chk"><input type="checkbox" id="s-credit"> Sell on credit — put this bill on the customer's account</label>
+    </div>
+    <div class="field">
+      <label for="s-notes">Notes on the bill <span class="hint">optional</span></label>
+      <div class="inp"><input type="text" id="s-notes" autocomplete="off"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="s-issue">Issue the invoice</button>
+      <button class="btn ghost" type="button" id="s-clear">Clear</button>
+    </div>
+  </section>
+
+  <!-- ───────── invoices ───────── -->
+  <section class="card panel" id="panel-invoices" hidden>
+    <h2>Invoices</h2>
+    <p class="hint">Every issued invoice, newest first. Serials are consecutive and never reused. An issued invoice is never edited — correct one with a credit note or a fresh invoice.</p>
+    <div id="inv-list"></div>
+    <p class="empty" id="inv-empty" hidden>No invoices issued yet.</p>
+    <div id="inv-view"></div>
+  </section>
+
+  <!-- ───────── customers & credit ───────── -->
+  <section class="card panel" id="panel-credit" hidden>
+    <h2>Customers &amp; credit</h2>
+    <p class="hint">An outstanding balance is <strong>worked out by replaying every entry</strong> on the account, never stored, so it cannot drift. Entries are append-only: a mistake is corrected by a new entry that voids the old one, and both stay on the record.</p>
+    <div id="cr-list"></div>
+    <p class="empty" id="cr-empty" hidden>No customers yet. They appear here once you bill one on credit or record a payment.</p>
+    <div id="cr-statement"></div>
+  </section>
+
+  <!-- ───────── catalogue ───────── -->
+  <section class="card panel" id="panel-catalogue" hidden>
+    <h2>Catalogue</h2>
+    <p class="hint">Keep the steel rate per kilogram and the cement price per bag up to date here. A rate goes onto a bill as it stands when the bill is made, so changing it later never rewrites a bill already given.</p>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="cat-tmt">Add the standard TMT bar sizes</button>
+    </div>
+    <p class="hint">The standard sizes use the nominal mass per metre from <strong>IS 1786</strong>. A nominal mass is not a weighed mass — a rolled bar varies within tolerance — so a weight worked out from it is marked <em>theoretical</em>, and you can weigh the bars instead for an exact bill.</p>
+    <div id="cat-list"></div>
+    <p class="empty" id="cat-empty" hidden>No items yet.</p>
+
+    <h3 class="sub">Add or edit an item</h3>
+    <form id="cat-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="i-code">Code <span class="hint">short, lower-case</span></label>
+          <div class="inp"><input type="text" id="i-code" required placeholder="tmt-12"></div>
+        </div>
+        <div class="field">
+          <label for="i-mode">Billed by</label>
+          <select id="i-mode">
+            <option value="weight">Weight (by kg)</option>
+            <option value="unit">Unit (bag / piece)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="i-name">Name</label>
+        <div class="inp"><input type="text" id="i-name" required placeholder="TMT bar 12 mm (Fe 500)"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="i-hsn">HSN / SAC code</label>
+          <div class="inp"><input type="text" id="i-hsn" placeholder="7214"></div>
+        </div>
+        <div class="field" id="i-rate-field">
+          <label for="i-rate" id="i-rate-label">Rate per kg</label>
+          <div class="inp"><input type="text" id="i-rate" inputmode="decimal" placeholder="65.00"></div>
+        </div>
+      </div>
+      <div class="row2" id="i-weight-row">
+        <div class="field">
+          <label for="i-mass">Nominal mass per metre (kg/m) <span class="hint">0 if billed only by weighed kg</span></label>
+          <div class="inp"><input type="text" id="i-mass" inputmode="decimal" placeholder="0.888"></div>
+        </div>
+        <div class="field">
+          <label for="i-nominal" class="chk"><input type="checkbox" id="i-nominal" checked> The mass is nominal (not weighed)</label>
+        </div>
+      </div>
+      <div class="field" id="i-unit-field" hidden>
+        <label for="i-unit">Unit</label>
+        <div class="inp"><input type="text" id="i-unit" placeholder="bag"></div>
+      </div>
+      <div class="field">
+        <label for="i-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="i-note"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save item</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── tax rates ───────── -->
+  <section class="card panel" id="panel-rates" hidden>
+    <h2>Tax rates</h2>
+    <p class="hint">A line's tax is chosen by its HSN code and the <strong>date of the bill</strong>. A rate you have not confirmed is marked <span class="badge warn">unverified</span>, and a bill that uses one is a <strong>draft that cannot be issued</strong> until you confirm it. The September-2025 GST reform is reflected in the shipped rates: cement and TMT steel are 18% (the old 28% and 12% slabs are gone for most goods) — confirm each against current rules before you bill it.</p>
+    <div id="rate-list"></div>
+
+    <h3 class="sub">Add or edit a rate</h3>
+    <form id="rate-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="r-hsn">HSN / SAC <span class="hint">blank = a general row</span></label>
+          <div class="inp"><input type="text" id="r-hsn" placeholder="7214"></div>
+        </div>
+        <div class="field">
+          <label for="r-pct">Rate %</label>
+          <div class="inp has-suf"><input type="text" id="r-pct" inputmode="decimal" placeholder="18"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="r-eff">In force from</label>
+          <div class="inp"><input type="date" id="r-eff"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="r-label">Label</label>
+        <div class="inp"><input type="text" id="r-label" required placeholder="TMT bars — GST 18%"></div>
+      </div>
+      <div class="field">
+        <label for="r-notif">Notification / basis</label>
+        <div class="inp"><input type="text" id="r-notif" placeholder="Notf. 9/2025-CT(Rate), from 22 Sep 2025"></div>
+      </div>
+      <div class="field">
+        <label for="r-verified" class="chk"><input type="checkbox" id="r-verified"> I have confirmed this rate against current rules</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save rate</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── shop & data ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Shop &amp; data</h2>
+
+    <h3 class="sub">Your shop</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="b-name">Shop name</label>
+        <div class="inp"><input type="text" id="b-name" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="b-market">Market</label>
+        <select id="b-market">
+          <option value="IN">India — GST tax invoice</option>
+          <option value="PH">Philippines — BIR sales invoice</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field" id="b-gstin-field">
+        <label for="b-gstin">GSTIN</label>
+        <div class="inp"><input type="text" id="b-gstin" autocomplete="off"></div>
+      </div>
+      <div class="field" id="b-state-field">
+        <label for="b-state">State code <span class="hint">for place of supply</span></label>
+        <div class="inp"><input type="text" id="b-state" autocomplete="off" placeholder="29"></div>
+      </div>
+    </div>
+    <div class="field" id="b-tin-field" hidden>
+      <label for="b-tin">BIR TIN</label>
+      <div class="inp"><input type="text" id="b-tin" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="b-prefix">Invoice number prefix</label>
+        <div class="inp"><input type="text" id="b-prefix" autocomplete="off" placeholder="INV-"></div>
+      </div>
+      <div class="field">
+        <label for="b-addr">Address</label>
+        <div class="inp"><input type="text" id="b-addr" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="b-save">Save shop details</button>
+    </div>
+
+    <h3 class="sub">Ledger integrity</h3>
+    <p class="hint">The credit ledger is a hash chain: each entry seals the one before it. This checks the whole chain and names the first entry that does not match — proof that a line in the saved file was changed after it was recorded.</p>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="verify-run">Check the ledger</button>
+    </div>
+    <div id="verify-out"></div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file. Back it up by copying that file. It holds your customers, invoices and credit balances; it is written with owner-only permissions and nobody else can read it. This tool makes no outbound network call of any kind.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Official portals</h3>
+    <p class="hint">This tool has no connection to any government system and never contacts one. Plain text, to copy into your own browser.</p>
+    <pre tabindex="0" class="portals">India
+  GST portal                              https://www.gst.gov.in
+  e-Invoice (IRN) portal                  https://einvoice1.gst.gov.in
+
+Philippines
+  Bureau of Internal Revenue              https://www.bir.gov.ph
+
+The rates, invoice layout and thresholds here are a starting point. Confirm
+every one against current rules before you file anything.</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

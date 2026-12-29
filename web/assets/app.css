@@ -1,0 +1,121 @@
+/* DealerDesk — the components the shared kit does not carry: the line-item and
+   ledger cards (built to stack cleanly on a phone, never a table that scrolls
+   off the right edge), the totals panel, the verified/draft/credit badges, the
+   reminder box and the printable invoice. Everything uses the kit's own tokens
+   so light and dark both work. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 24px 0 6px; font-size: .98rem; }
+.panel > p.hint, .panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 74ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+/* badges */
+.badge { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: 2px 8px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-3); white-space: nowrap; }
+.badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.badge.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.badge.tool { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); }
+
+/* a draft banner — shown the moment a used rate is unverified */
+.draftbar { border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); border-left: 3px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border-radius: 8px; padding: 12px 14px; margin: 0 0 14px;
+  font-size: .88rem; color: var(--warn); }
+
+/* record / line cards — the stacking unit used everywhere instead of a wide table */
+.record { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 13px 15px; margin: 10px 0; }
+.record .top { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.record .name { font-weight: 700; }
+.record .meta { font-size: .8rem; color: var(--ink-3); }
+.record dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px 16px; margin: 10px 0 0; }
+.record dl div { min-width: 0; }
+.record dt { font-size: .68rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.record dd { margin: 1px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.record dd.amt { font-weight: 700; }
+.record dd.neg { color: var(--bad); }
+.record .acts { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.record.void { opacity: .6; }
+.record.void .name { text-decoration: line-through; }
+
+.minibtn { font: inherit; font-size: .78rem; cursor: pointer; padding: 5px 11px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.minibtn:hover { color: var(--ink); border-color: var(--ink-3); }
+.minibtn.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+/* totals panel */
+.totals { border: 1px solid color-mix(in srgb, var(--tool) 28%, var(--line)); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--tool) 6%, var(--surface)); padding: 14px 16px; margin: 14px 0; }
+.totals dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 5px 16px; }
+.totals dt { color: var(--ink-2); font-size: .9rem; }
+.totals dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.totals .grand dt, .totals .grand dd { font-weight: 800; font-size: 1.15rem; color: var(--tool-text);
+  border-top: 2px solid color-mix(in srgb, var(--tool) 30%, var(--line)); padding-top: 8px; margin-top: 4px; }
+
+/* customer rows in the credit tab */
+.custlist { margin: 10px 0; }
+.custrow { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--surface); padding: 11px 14px; margin: 8px 0; }
+.custrow .nm { font-weight: 600; }
+.custrow .ph { font-size: .8rem; color: var(--ink-3); }
+.custrow .bal { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+.custrow .bal.due { color: var(--bad); }
+.custrow .bal.clear { color: var(--ok); }
+
+/* reminder box */
+.remind { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
+  padding: 13px 15px; margin: 12px 0; }
+.remind textarea { width: 100%; font: inherit; font-size: .9rem; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); resize: vertical; min-height: 68px; }
+
+/* look-alike warning */
+.lookalike { font-size: .85rem; border-radius: 8px; padding: 11px 14px; margin: 12px 0;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); border-left: 3px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 7%, var(--surface)); color: var(--ink-2); }
+.lookalike strong { color: var(--warn); }
+
+/* the printable invoice */
+.invoice { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 20px 22px; margin: 14px 0; }
+.invoice .ihead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.invoice .ihead h3 { margin: 0 0 4px; font-size: 1.15rem; }
+.invoice .ihead .who { font-size: .85rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.invoice .ihead .meta { font-size: .85rem; color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; }
+.invoice .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; font-size: .85rem; }
+.invoice .parties .lab { font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
+.invoice .ilines { margin: 10px 0; }
+.invoice .iline { border-top: 1px solid var(--line); padding: 9px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; }
+.invoice .iline .d { font-weight: 600; }
+.invoice .iline .q { font-size: .8rem; color: var(--ink-3); grid-column: 1; }
+.invoice .iline .a { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.invoice .ifoot { font-size: .72rem; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+
+/* the add-line sub-form, kept visually distinct */
+.lineform { border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; background: var(--surface-2); }
+
+pre.portals { overflow-wrap: anywhere; white-space: pre-wrap; }
+#data-file-full { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (max-width: 620px) {
+  .row2, .row3, .siteline { grid-template-columns: 1fr; }
+  .invoice .parties { grid-template-columns: 1fr; }
+  .invoice .ihead .meta { text-align: left; }
+}
+
+@media print {
+  .topbar, .tabs, .flash, .btnrow, .acts, .foot, .hero .who, .hero .lede, .draftbar, .lineform { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .panel:not(#panel-invoices) { display: none; }
+  .invoice { border: none; padding: 0; margin: 0; break-inside: avoid; }
+  body { background: #fff; }
+}

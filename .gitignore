@@ -1,0 +1,17 @@
+# the built binary
+/dealerdesk-building-material-counter
+/dealerdesk-building-material-counter.exe
+
+# the data file — a dealer's customers, invoices and credit balances; never commit it
+*-data.json
+*-data.json.tmp-*
+
+# work area and build output
+/.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
