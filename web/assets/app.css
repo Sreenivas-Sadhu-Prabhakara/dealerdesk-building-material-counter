@@ -23,10 +23,17 @@
 /* badges */
 .badge { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: 2px 8px;
   border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-3); white-space: nowrap; }
-.badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
-.badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
-.badge.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+/* Badge text sits on the tinted surface-2, which pulls small coloured text
+   below AA contrast in light mode. Darken it in light; the dark-mode accent
+   derivatives are already light enough, so restore them there. */
+.badge.ok { color: color-mix(in srgb, var(--ok) 78%, black); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.badge.warn { color: color-mix(in srgb, var(--warn) 80%, black); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.badge.bad { color: color-mix(in srgb, var(--bad) 80%, black); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
 .badge.tool { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge.ok { color: var(--ok); } :root:not([data-theme="light"]) .badge.warn { color: var(--warn); } :root:not([data-theme="light"]) .badge.bad { color: var(--bad); } }
+:root[data-theme="dark"] .badge.ok { color: var(--ok); }
+:root[data-theme="dark"] .badge.warn { color: var(--warn); }
+:root[data-theme="dark"] .badge.bad { color: var(--bad); }
 
 /* a draft banner — shown the moment a used rate is unverified */
 .draftbar { border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); border-left: 3px solid var(--warn);
